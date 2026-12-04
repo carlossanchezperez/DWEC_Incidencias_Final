@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión - Gestor de Incidencias</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .panel { background: #fff; padding: 28px; border-radius: 10px; border: 1px solid #e2e8f0; width: min(360px, 90vw); }
+    h1 { font-size: 20px; margin-top: 0; }
+    label { display: block; font-size: 13px; margin-bottom: 12px; }
+    input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 4px; font-size: 14px; }
+    label.check { display: flex; gap: 8px; align-items: center; }
+    button { width: 100%; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    #mensaje { color: #b91c1c; min-height: 20px; font-size: 13px; }
+    .ayuda { font-size: 12px; color: #64748b; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>🔐 Iniciar sesión</h1>
+    <form id="formLogin">
+      <label>Usuario
+        <input type="text" name="usuario" value="alumno" required autocomplete="username">
+      </label>
+      <label>Contraseña
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <label class="check"><input type="checkbox" name="recordar"> Recordarme (localStorage)</label>
+      <label class="check"><input type="checkbox" name="caducado"> Simular token caducado (para probar el 401)</label>
+      <p id="mensaje" role="alert"></p>
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="ayuda">Login simulado · usuario <strong>alumno</strong> · contraseña <strong>daw2026</strong></p>
+  </main>
+  <script type="module" src="./src/ui/loginView.js"></script>
+</body>
+</html>

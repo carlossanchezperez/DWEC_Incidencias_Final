@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de Incidencias - 2º DAW</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; background: #f8fafc; color: #0f172a; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 24px; }
+    .sesion { font-size: 13px; color: #475569; display: flex; gap: 10px; align-items: center; }
+    .panel { background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+    .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secundario { background: #64748b; padding: 6px 12px; }
+
+    /* Métricas */
+    .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 18px 0; }
+    .metrica { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
+    .metrica .valor { display: block; font-size: 22px; font-weight: 700; }
+    .metrica .etiqueta { font-size: 12px; color: #64748b; }
+    .metrica .valor.pequeno { font-size: 14px; padding: 5px 0; }
+
+    /* Grid y tarjetas */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+    .card h4 { margin: 10px 0 6px; }
+    .card.cerrada { opacity: 0.65; background: #f1f5f9; }
+    .card.destacada { border-color: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }
+    .card-cabecera { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; }
+    .btn-estrella { background: transparent; color: #f59e0b; font-size: 22px; padding: 0 6px; line-height: 1; }
+    .prioridad { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    .prioridad select { padding: 4px 6px; font-size: 13px; }
+    .prioridad-alta select { border-color: #dc2626; color: #b91c1c; }
+    .prioridad-media select { border-color: #f59e0b; color: #b45309; }
+    .prioridad-baja select { border-color: #16a34a; color: #15803d; }
+    .acciones { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-cerrar { background: #16a34a; }
+    .btn-borrar { background: #dc2626; }
+
+    /* Estados Empty / Error */
+    .estado-msg { grid-column: 1 / -1; text-align: center; padding: 30px; background: #fff; border-radius: 8px; border: 1px dashed #cbd5e1; }
+    .estado-msg.error { color: #b91c1c; border-color: #fca5a5; }
+
+    /* Estado Loading: skeletons */
+    .skeleton { pointer-events: none; }
+    .sk-linea { height: 14px; border-radius: 6px; margin: 12px 0; width: 100%;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%;
+      animation: brillo 1.2s infinite linear; }
+    .sk-linea.corta { width: 40%; }
+    .sk-linea.media { width: 70%; }
+    @keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* Avisos */
+    #avisos { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; max-width: 360px; z-index: 10; }
+    .aviso { padding: 12px 14px; border-radius: 8px; font-size: 14px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .aviso.error { background: #b91c1c; }
+    .aviso.ok { background: #15803d; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛠️ Gestor de Incidencias (2º DAW)</h1>
+    <div class="sesion">👤 <span id="usuario"></span>
+      <button id="btnLogout" class="btn-secundario" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- Panel de métricas (se carga en paralelo con Promise.allSettled) -->
+  <section id="metricas" class="metricas" aria-label="Métricas">
+    <div class="metrica"><span class="valor" data-metrica="total">–</span><span class="etiqueta">Total</span></div>
+    <div class="metrica"><span class="valor" data-metrica="abiertas">–</span><span class="etiqueta">Abiertas</span></div>
+    <div class="metrica"><span class="valor" data-metrica="cerradas">–</span><span class="etiqueta">Cerradas</span></div>
+    <div class="metrica"><span class="valor pequeno" data-metrica="avisos">–</span><span class="etiqueta">Servicio de avisos (opcional)</span></div>
+  </section>
+
+  <!-- Formulario de alta (POST) -->
+  <section class="panel">
+    <h3>Nueva Incidencia</h3>
+    <form id="formIncidencia" class="fila">
+      <input type="text" name="titulo" placeholder="Describe el problema..." required style="flex: 2;">
+      <select name="categoria">
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Red">Red</option>
+      </select>
+      <input type="file" name="archivo" accept="image/*,.pdf">
+      <button type="submit" id="btnCrear">Registrar</button>
+    </form>
+  </section>
+
+  <!-- Búsqueda, filtros combinados y exportación -->
+  <section class="panel">
+    <div class="fila">
+      <input type="search" id="inputBuscar" placeholder="🔍 Buscar incidencias en tiempo real..." style="flex: 1 1 100%; box-sizing: border-box;">
+      <select id="filtroEstado" aria-label="Filtrar por estado">
+        <option value="">Estado: Todas</option>
+        <option value="abierta">abierta</option>
+        <option value="cerrada">cerrada</option>
+      </select>
+      <select id="filtroCategoria" aria-label="Filtrar por categoría">
+        <option value="">Categoría: Todas</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Red">Red</option>
+      </select>
+      <span style="flex: 1"></span>
+      <select id="formatoExport" aria-label="Formato del informe">
+        <option value="csv">CSV</option>
+        <option value="json">JSON</option>
+      </select>
+      <button type="button" id="btnExportar" disabled>📥 Exportar informe</button>
+    </div>
+  </section>
+
+  <!-- Contenedor donde se pintan los 4 estados -->
+  <main id="grid" class="grid"></main>
+
+  <!-- Avisos (rollback, errores, confirmaciones) -->
+  <div id="avisos" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

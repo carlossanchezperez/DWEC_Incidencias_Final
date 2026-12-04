@@ -1,0 +1,34 @@
+{
+  "incidencias": [
+    {
+      "id": "1",
+      "titulo": "Proyector del aula 204 sin señal HDMI",
+      "categoria": "Hardware",
+      "estado": "abierta",
+      "prioridad": "Alta",
+      "destacada": false,
+      "adjunto": "foto_cable.jpg"
+    },
+    {
+      "id": "2",
+      "titulo": "Error de permisos en Docker al levantar PostgreSQL",
+      "categoria": "Software",
+      "estado": "cerrada",
+      "prioridad": "Media",
+      "destacada": false,
+      "adjunto": null
+    },
+    {
+      "id": "Mk0k9-QHazo",
+      "titulo": "Sin internet en el aula 105",
+      "categoria": "Red",
+      "estado": "abierta",
+      "prioridad": "Baja",
+      "destacada": true,
+      "adjunto": null
+    }
+  ],
+  "avisos": [
+    { "id": "1", "texto": "Mantenimiento de red programado el viernes" }
+  ]
+}

@@ -1,0 +1,3 @@
+npx json-server --watch db.json --port 3000
+
+luego abrir login.html con Live Server (alumno / daw2026).
